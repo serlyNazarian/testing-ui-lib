@@ -1,38 +1,120 @@
-.App {
-  text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+.preview {
+  box-sizing: border-box;
   min-height: 100vh;
+  padding: clamp(24px, 6vw, 72px) 20px;
+}
+
+.preview_content {
+  max-width: 800px;
+  margin-inline: auto;
+  display: grid;
+  gap: 16px;
+}
+
+.preview_header,
+.preview_controls {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
-.App-link {
-  color: #61dafb;
+.preview_header {
+  margin-bottom: 8px;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.preview h1,
+.preview h2,
+.preview p {
+  margin: 0;
+}
+
+.preview h1 {
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+}
+
+.preview h2 {
+  font-size: 1rem;
+}
+
+.preview_header p,
+.preview_feedback {
+  color: var(--preview-muted);
+}
+
+.preview_header p {
+  margin-top: 6px;
+}
+
+.preview_controls {
+  font-size: 0.875rem;
+}
+
+.preview_palette {
+  display: grid;
+  gap: 4px;
+}
+
+.preview_palette select {
+  font: inherit;
+  padding: 6px 8px;
+  background: var(--preview-surface);
+  color: inherit;
+  border: 1px solid var(--preview-border);
+  border-radius: var(--preview-radius);
+}
+
+.preview_mode {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.preview_mode input {
+  accent-color: var(--preview-accent);
+}
+
+.preview_section {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  background: var(--preview-surface);
+  border: 1px solid var(--preview-border);
+  border-radius: var(--preview-radius);
+}
+
+.catalog_nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-block: 4px;
+}
+
+.catalog_nav a {
+  color: var(--preview-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.catalog_example {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding-block: 14px;
+  border-top: 1px solid var(--preview-border);
+}
+
+.catalog_example h3 {
+  margin: 0;
+  color: var(--preview-muted);
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.875rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.catalog_error {
+  color: var(--preview-error);
 }
