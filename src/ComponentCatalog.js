@@ -1,6 +1,7 @@
 import { Component, useState } from 'react';
-import { Form } from 'antd';
+import { Form, Input } from 'antd';
 import * as UI from 'my-ui-lib-ubicross';
+import { Plus, Search } from 'my-ui-lib-ubicross/icons';
 
 const notify = (message) => UI.UtilNotify.success(message);
 const options = [
@@ -16,19 +17,11 @@ const columns = [
   { title: 'Item', dataIndex: 'name' },
   { title: 'Status', dataIndex: 'status' },
 ];
-const rows = Array.from({ length: 30 }, (_, index) => ({
+const rows = Array.from({ length: 3 }, (_, index) => ({
   key: index,
   name: `Sample item ${index + 1}`,
   status: index % 2 ? 'Pending' : 'Ready',
 }));
-
-function DemoIcon({ size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
-}
 
 function ButtonExample() {
   const [clicks, setClicks] = useState(0);
@@ -38,7 +31,7 @@ function ButtonExample() {
         <UI.MyButton
           type="primary"
           label="Primary"
-          suffixIcon={<span aria-hidden="true">→</span>}
+          icon={<Plus size={16} aria-hidden="true" />}
           onClick={() => setClicks((count) => count + 1)}
         />
         <UI.MyButton>Default</UI.MyButton>
@@ -53,7 +46,14 @@ function InputExample() {
   const [input, setInput] = useState('');
   return (
     <>
-      <UI.InputText aria-label="Example text" placeholder="Type something…" onChange={setInput} />
+      <label>
+        Example text
+        <UI.InputText
+          placeholder="Type something…"
+          prefix={<Search size={16} aria-hidden="true" />}
+          onChange={setInput}
+        />
+      </label>
       <p className="preview_feedback">Value: {input || 'Empty'}</p>
     </>
   );
@@ -72,21 +72,6 @@ function PaginationExample() {
         setPage(nextPage);
         setPageSize(nextSize);
       }}
-    />
-  );
-}
-
-function InfiniteTableExample() {
-  const [page, setPage] = useState(0);
-  return (
-    <UI.MyTableInfinity
-      columns={columns}
-      dataSource={rows.slice(0, (page + 1) * 10)}
-      height={236}
-      page={page}
-      perPage={10}
-      total={rows.length}
-      onChangePage={setPage}
     />
   );
 }
@@ -113,7 +98,7 @@ const catalog = {
     MyButtonLink: <UI.MyButtonLink label="Link button" />,
     MyButtonMain: <UI.MyButtonMain label="Main action" />,
     MyButtonPageHeader: <UI.MyButtonPageHeader label="New item" />,
-    MyButtonRound: <UI.MyButtonRound icon={<DemoIcon />} aria-label="Add item" />,
+    MyButtonRound: <UI.MyButtonRound icon={<Plus size={16} aria-hidden="true" />} aria-label="Add item" />,
     MyButtonRoundConfirmDelete: (
       <UI.MyButtonRoundConfirmDelete
         icon={<span aria-hidden="true">×</span>}
@@ -135,6 +120,8 @@ const catalog = {
       </UI.FormApp>
     ),
     InputText: <InputExample />,
+    EditPageFormCard: <UI.EditPageFormCard><UI.InputTextFormItem name="title" label="Title" /></UI.EditPageFormCard>,
+    FormItem: formField('sampleField', <UI.FormItem name="sample" label="Sample"><Input /></UI.FormItem>),
     InputTextFormItem: formField('text', <UI.InputTextFormItem name="text" label="Name" />),
     InputTextAreaFormItem: formField('notes', <UI.InputTextAreaFormItem name="notes" label="Notes" />),
     InputEmailFormItem: formField('email', <UI.InputEmailFormItem name="email" label="Email" />),
@@ -169,7 +156,6 @@ const catalog = {
       'frequency',
       <UI.MySelectFormItem name="frequency" label="Frequency" options={options} block />,
     ),
-    MySelectWrapper: <UI.MySelectWrapper options={options} placeholder="Choose an option" style={{ width: 200 }} />,
     MySwitch: <UI.MySwitch label="Enable reminders" aria-label="Enable reminders" />,
     MySwitchFormItem: formField('reminders', <UI.MySwitchFormItem name="reminders" label="Reminders" />),
     MySwitchFormItemNumVal: formField(
@@ -181,15 +167,12 @@ const catalog = {
     SelectTheme: <UI.SelectTheme defaultValue="system" style={{ width: 200 }} />,
   },
   'Navigation and overlays': {
-    MyDefaultDropDown: <UI.MyDefaultDropDown title="Frequency menu" menuProps={{ items: menuItems }} trigger={['click']} />,
-    MyDefaultDropdownButton: (
-      <UI.MyDefaultDropdownButton title="Run sample" dropdownMenuItems={menuItems} onClick={() => notify('Sample run')} />
-    ),
     MyDropDown: <UI.MyDropDown items={menuItems}><UI.MyButton>Show options</UI.MyButton></UI.MyDropDown>,
     MyDrawer: <UI.MyDrawer label="Open drawer" title="Sample drawer"><p>Drawer content</p></UI.MyDrawer>,
     MyDrawerButtons: <UI.MyDrawerButtons closeDrawer={() => notify('Drawer button clicked')} />,
     MyDrawerFilter: <UI.MyDrawerFilter title="Sample filters"><UI.MyCheckBox>Show ready items</UI.MyCheckBox></UI.MyDrawerFilter>,
     MyLink: <UI.MyLink path="/" label="Test router link" onClick={() => notify('Router link opened')} />,
+    MyLinkConfirm: <UI.MyLinkConfirm title="Continue?" onConfirm={() => notify('Confirmed')} />,
     MyLinkA: <UI.MyLinkA href="#component-MyLinkA" label="Test anchor link" underline />,
     MyModal: (
       <UI.MyModal
@@ -207,6 +190,13 @@ const catalog = {
         onOk={() => notify('Confirmed')}
       />
     ),
+    MyPopconfirm: (
+      <UI.MyPopconfirm title="Continue?" onConfirm={() => notify('Confirmed')}>
+        <UI.MyButton>Open confirmation</UI.MyButton>
+      </UI.MyPopconfirm>
+    ),
+    MySteps: <UI.MySteps current={1} items={[{ title: 'Draft' }, { title: 'Review' }]} />,
+    MyTabs: <UI.MyTabs items={[{ key: 'overview', label: 'Overview', children: 'Overview content' }]} />,
     MyTabsCard: (
       <UI.MyTabsCard items={[
         { key: 'summary', label: 'Summary', children: 'Summary content' },
@@ -242,17 +232,17 @@ const catalog = {
         <UI.MyAlert title="Review this setting before continuing" type="warning" showIcon />
       </UI.MyFlex>
     ),
+    MyBadge: <UI.MyBadge count={3} />,
     MyDataEmpty: <UI.MyDataEmpty description="No sample results" />,
-    MyDefaultCenteredColumn: <UI.MyDefaultCenteredColumn>Centered cell</UI.MyDefaultCenteredColumn>,
     MyDefaultSortArrows: <UI.MyDefaultSortArrows sortOrder="ascend" />,
-    MyIcon: <UI.MyIcon icon={<DemoIcon />} />,
+    MyIcon: <UI.MyIcon icon={<Search aria-hidden="true" />} />,
+    MyLucideIcon: <UI.MyLucideIcon icon={Search} />,
     MyImage: <UI.MyImage src="./logo192.png" alt="Sample image" width={72} />,
     MyList: <UI.MyList data={['Alpha', 'Beta']} renderItem={(item) => item} onSelectItem={notify} />,
     MyPagination: <PaginationExample />,
     MyStatistic: <UI.MyStatistic title="Items" value={42} />,
     MyStatisticBold: <UI.MyStatisticBold title="Total" value={128} />,
-    MyTable: <UI.MyTable columns={columns} dataSource={rows.slice(0, 3)} />,
-    MyTableInfinity: <InfiniteTableExample />,
+    MyTable: <UI.MyTable columns={columns} dataSource={rows} />,
     MyTag: <UI.MyTag label="Ready" color="success" />,
     NumberWithBg: <UI.NumberWithBg number={7} />,
     NumberWithBgAndTitle: <UI.NumberWithBgAndTitle title="Open items" number={7} />,

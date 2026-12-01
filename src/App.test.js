@@ -2,13 +2,15 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import * as library from 'my-ui-lib-ubicross';
 import App from './App';
 
-const utilityExports = new Set([
+const nonComponentExports = new Set([
   'UtilArray',
   'UtilGeneral',
   'UtilNotify',
   'UtilObject',
   'createServerErrorParser',
   'parseServerError',
+  'uiFormConfig',
+  'uiTheme',
 ]);
 
 beforeEach(() => {
@@ -45,7 +47,7 @@ test('includes every published component and isolates published render errors', 
     (heading) => heading.textContent,
   );
   expect(demos.sort()).toEqual(
-    Object.keys(library).filter((name) => !utilityExports.has(name)).sort(),
+    Object.keys(library).filter((name) => !nonComponentExports.has(name)).sort(),
   );
 
   const failures = Object.fromEntries(
@@ -54,24 +56,32 @@ test('includes every published component and isolates published render errors', 
       error.querySelector('code').textContent,
     ]),
   );
+  // Published 1.1.12 render errors should stay isolated to their previews.
   expect(failures).toEqual({
-    'component-InputPasswordFormItem': 'prefix is not defined',
-    'component-MyTextSecondary': 'color is not defined',
+    'component-InputEmailFormItem': 'label is not defined',
+    'component-MyDividerOr': 'MyDividerSmall is not defined',
+    'component-MyLinkConfirm': 'style is not defined',
+    'component-MySegmentedFormItem': 'hidden is not defined',
+    'component-MyTable': 'tableClassName is not defined',
     'component-NumberWithBg': 'color is not defined',
     'component-NumberWithBgAndTitle': 'numbColor is not defined',
   });
 
   const buttonDemo = example('MyButton');
   expect(buttonDemo.getByRole('button', { name: 'Disabled' })).toBeDisabled();
-  fireEvent.click(buttonDemo.getByRole('button', { name: 'Primary' }));
+  const primary = buttonDemo.getByRole('button', { name: 'Primary' });
+  expect(primary.querySelector('svg.lucide-plus')).toHaveAttribute('width', '16');
+  fireEvent.click(primary);
   expect(buttonDemo.getByText('Primary clicks: 1')).toBeInTheDocument();
   expect(example('MyAlert').getByText('Changes saved')).toBeInTheDocument();
 
   const inputDemo = example('InputText');
-  fireEvent.change(inputDemo.getByRole('textbox', { name: 'Example text' }), {
+  const inputField = inputDemo.getByRole('textbox', { name: 'Example text' });
+  fireEvent.change(inputField, {
     target: { value: 'Sample' },
   });
   expect(inputDemo.getByText('Value: Sample')).toBeInTheDocument();
+  expect(inputField.closest('.catalog_example').querySelector('svg.lucide-search')).toBeInTheDocument();
 
   fireEvent.click(example('MyModal').getByRole('button', { name: 'Open modal' }));
   const dialog = screen.getByText('Modal content').closest('[role="dialog"]');
@@ -80,9 +90,18 @@ test('includes every published component and isolates published render errors', 
 
   const palette = screen.getByLabelText('Primary color');
   const darkMode = screen.getByLabelText('Dark mode');
+  const libraryTheme = screen.getByLabelText('Library theme');
+  expect(libraryTheme).toBeChecked();
+  expect(screen.getByText('Corner radius 8px · Control height 36px')).toBeInTheDocument();
+
+  fireEvent.click(libraryTheme);
+  expect(screen.getByText('Corner radius 6px · Control height 32px')).toBeInTheDocument();
+  fireEvent.click(libraryTheme);
+
   fireEvent.change(palette, { target: { value: 'teal' } });
   fireEvent.click(darkMode);
   expect(palette).toHaveValue('teal');
   expect(darkMode).toBeChecked();
-  expect(container.querySelectorAll('.catalog_error')).toHaveLength(4);
+  expect(screen.getByText('Corner radius 8px · Control height 36px')).toBeInTheDocument();
+  expect(container.querySelectorAll('.catalog_error')).toHaveLength(Object.keys(failures).length);
 });

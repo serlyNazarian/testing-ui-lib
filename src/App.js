@@ -1,10 +1,17 @@
 import { useState } from 'react';
-import { ConfigProvider, theme } from 'antd';
 import { createInstance } from 'i18next';
+import { ConfigProvider, theme } from 'antd';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
-import { NotificationProvider } from 'my-ui-lib-ubicross';
 import ComponentCatalog from './ComponentCatalog';
+import { NotificationProvider, uiTheme } from 'my-ui-lib-ubicross';
+import {
+  Bell,
+  CircleCheck,
+  Plus,
+  Search,
+  Settings,
+} from 'my-ui-lib-ubicross/icons';
 import './App.css';
 
 const palettes = {
@@ -33,7 +40,8 @@ translations.init({
         WORD_NOT_VALID_EMAIL: 'must be a valid email address',
         WORD_OK: 'OK',
         WORD_OR_WITH_EMAIL: 'or use email',
-        WORD_PASSWORD_REQUIREMENTS: 'Use at least eight characters, including a number and a symbol.',
+        WORD_PASSWORD_REQUIREMENTS:
+          'Use at least eight characters, including a number and a symbol.',
         WORD_PLEASE_CONFIRM_YOUR_PASSWORD: 'Please confirm your password',
         WORD_PLEASE_ENTER: 'Please enter',
         WORD_PLEASE_INPUT_YOUR: 'Please enter your',
@@ -42,7 +50,8 @@ translations.init({
         WORD_THEME_DARK: 'Dark',
         WORD_THEME_LIGHT: 'Light',
         WORD_THEME_SYSTEM: 'System',
-        WORD_THE_TWOPASSWORDS_THAT_YOU_ENTERED_DO_NOT_MATCH: 'Passwords do not match',
+        WORD_THE_TWOPASSWORDS_THAT_YOU_ENTERED_DO_NOT_MATCH:
+          'Passwords do not match',
         WORD_VALUE_FOR: 'Value for',
         WORD_YES: 'Yes',
       },
@@ -50,7 +59,14 @@ translations.init({
   },
 });
 
-function ComponentPreview({ palette, onPaletteChange, dark, onDarkChange }) {
+function ComponentPreview({
+  palette,
+  onPaletteChange,
+  dark,
+  onDarkChange,
+  useLibraryTheme,
+  onLibraryThemeChange,
+}) {
   const { token } = theme.useToken();
 
   return (
@@ -69,27 +85,56 @@ function ComponentPreview({ palette, onPaletteChange, dark, onDarkChange }) {
       }}
     >
       <div className="preview_content">
+        <div className="preview_icons" role="group" aria-label="Lucide icons">
+          <Plus size={24} role="img" aria-label="Add" />
+          <Search size={24} role="img" aria-label="Search" />
+          <CircleCheck size={24} role="img" aria-label="Success" />
+          <Bell size={24} role="img" aria-label="Notifications" />
+          <Settings size={24} role="img" aria-label="Settings" />
+        </div>
         <header className="preview_header">
           <div>
             <h1>Component preview</h1>
-            <p>Test the components exported by my-ui-lib-ubicross in different themes.</p>
+            <p>
+              Test the components exported by my-ui-lib-ubicross in different
+              themes.
+            </p>
           </div>
           <div className="preview_controls">
             <label className="preview_palette">
               Primary color
-              <select value={palette} onChange={(event) => onPaletteChange(event.target.value)}>
+              <select
+                value={palette}
+                onChange={(event) => onPaletteChange(event.target.value)}
+              >
                 <option value="default">Ant Design default</option>
                 <option value="violet">Violet</option>
                 <option value="teal">Teal</option>
               </select>
             </label>
             <label className="preview_mode">
-              <input type="checkbox" checked={dark} onChange={(event) => onDarkChange(event.target.checked)} />
+              <input
+                type="checkbox"
+                checked={dark}
+                onChange={(event) => onDarkChange(event.target.checked)}
+              />
               Dark mode
+            </label>
+            <label className="preview_mode">
+              <input
+                type="checkbox"
+                checked={useLibraryTheme}
+                onChange={(event) => onLibraryThemeChange(event.target.checked)}
+              />
+              Library theme
             </label>
           </div>
         </header>
 
+        <p className="preview_feedback">
+          Corner radius {token.borderRadius}px · Control height{' '}
+          {token.controlHeight}px
+        </p>
         <ComponentCatalog />
       </div>
     </main>
@@ -99,22 +144,32 @@ function ComponentPreview({ palette, onPaletteChange, dark, onDarkChange }) {
 function App() {
   const [palette, setPalette] = useState('default');
   const [dark, setDark] = useState(false);
+  const [useLibraryTheme, setUseLibraryTheme] = useState(true);
+  const preset = useLibraryTheme ? uiTheme : {};
 
   return (
     <ConfigProvider
       theme={{
+        ...preset,
         algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        token: palette === 'default' ? undefined : { colorPrimary: palettes[palette] },
+        token: {
+          ...preset.token,
+          ...(palette === 'default' ? {} : { colorPrimary: palettes[palette] }),
+        },
       }}
     >
       <I18nextProvider i18n={translations}>
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
           <NotificationProvider>
             <ComponentPreview
               palette={palette}
               onPaletteChange={setPalette}
               dark={dark}
               onDarkChange={setDark}
+              useLibraryTheme={useLibraryTheme}
+              onLibraryThemeChange={setUseLibraryTheme}
             />
           </NotificationProvider>
         </MemoryRouter>

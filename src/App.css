@@ -11,6 +11,19 @@
   gap: 16px;
 }
 
+.preview_icons {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 16px;
+  color: var(--preview-accent);
+  background: var(--preview-surface);
+  border: 1px solid var(--preview-border);
+  border-radius: var(--preview-radius);
+}
+
 .preview_header,
 .preview_controls {
   display: flex;

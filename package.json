@@ -9,7 +9,7 @@
     "@testing-library/user-event": "^13.5.0",
     "antd": "^6.3.5",
     "i18next": "^22.5.1",
-    "my-ui-lib-ubicross": "1.0.7",
+    "my-ui-lib-ubicross": "^1.1.12",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-i18next": "^12.3.1",
@@ -43,7 +43,8 @@
   },
   "jest": {
     "moduleNameMapper": {
-      "^@rc-component/picker/((?:locale|generate)(?:/.*)?|interface)$": "<rootDir>/node_modules/@rc-component/picker/lib/$1"
+      "^@rc-component/picker/((?:locale|generate)(?:/.*)?|interface)$": "<rootDir>/node_modules/@rc-component/picker/lib/$1",
+      "^my-ui-lib-ubicross/icons$": "<rootDir>/node_modules/my-ui-lib-ubicross/dist/icons.js"
     }
   }
 }
